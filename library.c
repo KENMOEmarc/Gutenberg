@@ -266,8 +266,10 @@ void print_list_b(BList list)
     }
 
     printf("=== Book list (%d) ===\n", list_size_b(list));
+    int copy_number = 0;
     while (list)
     {
+        printf("Copy %d: ", ++copy_number);
         list->book.info(&list->book);
         list = list->next;
     }
@@ -285,8 +287,6 @@ Boolean searchBook_b(BList list, int ISBN)
 
 BList add_last_b(BList list, const Book* book)
 {
-    if (searchBook_b(list, book->ISBN)) return list;
-
     BookList* node = malloc(sizeof(BookList));
     if (!node) exit(EXIT_FAILURE);
 
@@ -303,8 +303,6 @@ BList add_last_b(BList list, const Book* book)
 
 BList add_first_b(BList list, const Book* book)
 {
-    if (searchBook_b(list, book->ISBN)) return list;
-
     BookList* node = malloc(sizeof(BookList));
     if (!node) exit(EXIT_FAILURE);
 
@@ -523,6 +521,13 @@ static Boolean read_book_record(FILE* file, const char* format, Book* book)
 Boolean save_library_data(const char* filename, BList library, SList subscribers)
 {
     if (!filename) return False;
+
+    int book_count = list_size_b(library);
+    int subscriber_count = list_size(subscribers);
+    if (book_count > MAX_STORED_RECORDS ||
+        subscriber_count > MAX_STORED_RECORDS)
+        return False;
+
     size_t temporary_name_size = strlen(filename) + 5;
     char* temporary_name = malloc(temporary_name_size);
     if (!temporary_name) return False;
@@ -536,7 +541,7 @@ Boolean save_library_data(const char* filename, BList library, SList subscribers
     }
 
     Boolean success = False;
-    if (fprintf(file, "LIBRARY_DATA_V1\nBOOKS %d\n", list_size_b(library)) < 0)
+    if (fprintf(file, "LIBRARY_DATA_V1\nBOOKS %d\n", book_count) < 0)
         goto save_finished;
 
     for (BList current = library; current; current = current->next)
@@ -549,14 +554,15 @@ Boolean save_library_data(const char* filename, BList library, SList subscribers
             goto save_finished;
     }
 
-    if (fprintf(file, "SUBSCRIBERS %d\n", list_size(subscribers)) < 0)
+    if (fprintf(file, "SUBSCRIBERS %d\n", subscriber_count) < 0)
         goto save_finished;
 
     for (SList current = subscribers; current; current = current->next)
     {
         Subscriber* subscriber = &current->subscriber;
         int history_count = stack_size(subscriber->history);
-        if (fprintf(file, "S %s %s %d %d\n", subscriber->name,
+        if (history_count > MAX_STORED_RECORDS ||
+            fprintf(file, "S %s %s %d %d\n", subscriber->name,
                     subscriber->surname, subscriber->id, history_count) < 0)
             goto save_finished;
 
@@ -589,12 +595,14 @@ Boolean save_library_data(const char* filename, BList library, SList subscribers
         }
     }
 
-    if (fprintf(file, "END\n") < 0 || fclose(file) != 0)
+    if (fprintf(file, "END\n") < 0) goto save_finished;
+    if (fclose(file) != 0)
     {
         file = NULL;
         goto save_finished;
     }
     file = NULL;
+
     if (rename(temporary_name, filename) != 0) goto save_finished;
     success = True;
 
@@ -627,12 +635,12 @@ Boolean load_library_data(const char* filename, BList* library, SList* subscribe
         Book book;
         if (!read_book_record(file,
                               " B %63s %31s %d %d %d %d %lld %lld",
-                              &book) || searchBook_b(loaded_books, book.ISBN))
+                              &book))
             goto load_finished;
         loaded_books = add_last_b(loaded_books, &book);
     }
 
-    if (fscanf(file, "SUBSCRIBERS %d\n", &count) != 1 ||
+    if (fscanf(file, " SUBSCRIBERS %d\n", &count) != 1 ||
         count < 0 || count > MAX_STORED_RECORDS)
         goto load_finished;
 
@@ -683,7 +691,7 @@ Boolean load_library_data(const char* filename, BList* library, SList* subscribe
     success = True;
 
 load_finished:
-    if (fclose(file) != 0) success = False;
+    fclose(file);
     if (success)
     {
         clear_list_b(*library);
