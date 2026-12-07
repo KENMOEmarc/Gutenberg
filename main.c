@@ -162,13 +162,11 @@ void display_menu(void) {
 void add_book(void) {
     printf("\n--- ADD A NEW BOOK ---\n");
 
-    // Création d'un livre
     Book new_book;
 
-    // Initialisation
-    init_book(&new_book);
+    // Initialization
+    init_book(&new_book); // Call trhough the function pointer to initialize the book
 
-    // Ajout à la liste
     library = add_last_b(library, &new_book);
     printf("Book added successfully!\n");
 }

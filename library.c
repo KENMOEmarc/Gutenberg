@@ -30,10 +30,6 @@ static void format_date(time_t timestamp, char* buffer, size_t buffer_size)
     }
 }
 
-// ===========================================
-// FONCTIONS POUR LES LIVRES
-// ===========================================
-
 void init_book(Book* book)
 {
     configure_book(book);
@@ -79,10 +75,6 @@ Boolean is_available(const Book* book)
 {
     return book->availability;
 }
-
-// ===========================================
-// FONCTIONS POUR LES ABONNÉS
-// ===========================================
 
 void init_subscriber(Subscriber* subscriber)
 {
@@ -164,9 +156,6 @@ Boolean give_back(Subscriber* subscriber, Book* book)
     return True;
 }
 
-// ===========================================
-// FONCTIONS POUR LA PILE
-// ===========================================
 
 Stack new_stack(void)
 {
@@ -238,9 +227,6 @@ Boolean contains(Stack stack, int ISBN)
     return False;
 }
 
-// ===========================================
-// FONCTIONS POUR LA LISTE DE LIVRES
-// ===========================================
 
 BList new_list_b(void) { return NULL; }
 
@@ -371,9 +357,6 @@ void print_overdue_books(BList list)
     if (overdue_count == 0) printf("No overdue books.\n");
 }
 
-// ===========================================
-// FONCTIONS POUR LA LISTE D'ABONNÉS
-// ===========================================
 
 SList new_subList(void) { return NULL; }
 
@@ -671,7 +654,7 @@ Boolean load_library_data(const char* filename, BList* library, SList* subscribe
                 goto load_finished;
             }
             subscriber.history = push_stack(subscriber.history, &book,
-                                             (Transaction)transaction);
+                                            (Transaction)transaction);
         }
         loaded_subscribers = add_last(loaded_subscribers, &subscriber);
     }
@@ -683,8 +666,8 @@ Boolean load_library_data(const char* filename, BList* library, SList* subscribe
     {
         if (!current->book.availability &&
             (current->book.borrower_id < 0 || current->book.borrowed_at <= 0 ||
-             current->book.due_at <= 0 ||
-             !searchSubs(loaded_subscribers, current->book.borrower_id)))
+                current->book.due_at <= 0 ||
+                !searchSubs(loaded_subscribers, current->book.borrower_id)))
             goto load_finished;
     }
 

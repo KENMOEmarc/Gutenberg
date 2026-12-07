@@ -1,0 +1,5 @@
+/.idea/
+/build/
+/cmake-build-debug/
+library_data.txt
+library_data.txt.tmp

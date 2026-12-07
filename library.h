@@ -3,15 +3,11 @@
 
 #include <time.h>
 
-/* ===================== CONSTANTES ===================== */
-
 #define MAX_TITLE   64
 #define MAX_AUTHOR  32
 #define MAX_NAME    32
 #define MAX_SURNAME 32
 #define LOAN_PERIOD_DAYS 14
-
-/* ===================== TYPES ===================== */
 
 typedef enum {
     False = 0,
@@ -23,14 +19,8 @@ typedef enum {
     Revert = 1
 } Transaction;
 
-/* ===================== DECLARATIONS ANTICIPEES ===================== */
-
 typedef struct StackElement StackElement;
 typedef StackElement* Stack;
-
-/* ===================== STRUCTURES ===================== */
-
-/* -------- Livre -------- */
 
 typedef struct Book {
     char title[MAX_TITLE];
@@ -48,8 +38,6 @@ typedef struct Book {
     Boolean (*is_available)(const struct Book*);
 } Book;
 
-/* -------- Abonné -------- */
-
 typedef struct Subscriber {
     char name[MAX_NAME];
     char surname[MAX_SURNAME];
@@ -61,22 +49,16 @@ typedef struct Subscriber {
     Boolean (*giveback_book)(struct Subscriber*, Book*);
 } Subscriber;
 
-/* -------- Pile -------- */
-
 struct StackElement {
     Book book;
     Transaction transaction;
     StackElement* next;
 };
 
-/* -------- Liste de livres -------- */
-
 typedef struct BookList {
     Book book;
     struct BookList* next;
 } BookList, *BList;
-
-/* -------- Liste d’abonnés -------- */
 
 typedef struct SubsList {
     Subscriber subscriber;
@@ -85,21 +67,15 @@ typedef struct SubsList {
 
 /* ===================== PROTOTYPES ===================== */
 
-/* ---- Livres ---- */
-
 void     init_book(Book* book);
 void     book_info(const Book* book);
 void     set_avail(Boolean boolean, Book* book);
 Boolean is_available(const Book* book);
 
-/* ---- Abonnés ---- */
-
 void     init_subscriber(Subscriber* subscriber);
 void     introduce(const Subscriber* subscriber);
 Boolean borrow(Subscriber* subscriber, Book* book);
 Boolean give_back(Subscriber* subscriber, Book* book);
-
-/* ---- Pile ---- */
 
 Stack   new_stack(void);
 Boolean is_empty_stack(Stack stack);
@@ -108,8 +84,6 @@ Stack   pop_stack(Stack stack);
 Stack   clear_stack(Stack stack);
 void    print_stack(Stack stack);
 Boolean contains(Stack stack, int ISBN);
-
-/* ---- Liste des livres ---- */
 
 BList   new_list_b(void);
 Boolean is_empty_list_b(BList list);
@@ -124,8 +98,6 @@ void    clear_list_b(BList list);
 void    print_overdue_books(BList list);
 Boolean save_library_data(const char* filename, BList library, SList subscribers);
 Boolean load_library_data(const char* filename, BList* library, SList* subscribers);
-
-/* ---- Liste des abonnés ---- */
 
 SList   new_subList(void);
 Boolean is_empty_list(SList list);
